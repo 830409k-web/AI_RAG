@@ -1,0 +1,48 @@
+# FastAPI만 관리합니다. PostgreSQL은 기존 컨테이너(PostgresSQL)를 사용합니다.
+
+services:
+
+  backend:
+
+    build:
+
+      context: ./backend
+
+      dockerfile: Dockerfile
+
+    container_name: company-ai-rag-backend
+
+    env_file:
+
+      - .env
+
+    ports:
+
+      - "${API_PORT:-8000}:8000"
+
+    volumes:
+
+      - ./secrets/google:/app/secrets/google
+
+      - ./tmp/documents:/app/tmp/documents
+
+    networks:
+
+      - ai_rag_default
+
+      - postgresql_default
+
+    restart: unless-stopped
+
+
+
+networks:
+
+  ai_rag_default:
+
+    driver: bridge
+
+  postgresql_default:
+
+    external: true
+
