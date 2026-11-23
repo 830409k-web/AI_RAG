@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>작은 창 UI 목업 · 회사문서 AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --line: #e3e1d9;
+      --line-strong: #cfcdc4;
+      --chip-bg: #f3f2ee;
+      --table-bg: #f9f8f4;
+      --primary: #1b5e4a;
+      --primary-soft: #e8f0ec;
+      --user-bg: #dfe9e3;
+      --ink: #1f2a24;
+      --muted: #5b6660;
+      --faint: #7a837e;
+      --warn-bg: #fff6e0;
+      --warn-ink: #6b5420;
+      --radius-card: 14px;
+      --radius-btn: 8px;
+      --radius-pill: 999px;
+      --font: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at top left, #e5efe9 0%, transparent 50%),
+        #ebe8e1;
+      padding: 28px 16px 40px;
+    }
+
+    .page-head {
+      max-width: 960px;
+      margin: 0 auto 18px;
+    }
+    .page-head h1 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-head p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      max-width: 960px;
+      margin: 0 auto 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toolbar .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--faint);
+      margin-right: 4px;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .seg button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .seg button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .stage {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ---- popup frame 420x720 ---- */
+    .popup {
+      width: 420px;
+      height: 720px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 48px rgba(31, 42, 36, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar {
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-btn);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--primary-soft); }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .brand {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      min-width: 0;
+    }
+    .brand-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-pill);
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+
+    .thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 86%;
+      background: var(--user-bg);
+      border-radius: 14px 14px 4px 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .msg-bot {
+      align-self: stretch;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 14px 4px;
+      padding: 12px 12px 10px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .msg-bot .lead { margin: 0 0 10px; }
+
+    .kv {
+      background: var(--table-bg);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kv-row {
+      display: grid;
+      gap: 2px;
+    }
+    .kv-row .k {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .kv-row .v {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .sources {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-strong);
+    }
+    .sources-label {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--chip-bg);
+      border-radius: var(--radius-btn);
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 36px;
+    }
+    .chip:hover { background: var(--primary-soft); }
+    .chip.active {
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+      background: #fff;
+    }
+    .chip:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ghost-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: var(--radius-btn);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 36px;
+    }
+    .ghost-btn:hover {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: #c5d6ce;
+    }
+    .ghost-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    /* loading dots */
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 2px;
+      min-height: 24px;
+    }
+    .typing i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0.35;
+      animation: bounce 1s infinite ease-in-out;
+    }
+    .typing i:nth-child(2) { animation-delay: 0.15s; }
+    .typing i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .warn {
+      background: var(--warn-bg);
+      border: 1px solid #efdfb0;
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--warn-ink);
+      font-weight: 500;
+    }
+
+    .composer {
+      flex-shrink: 0;
+      padding: 8px 12px 12px;
+      background: linear-gradient(180deg, transparent, rgba(246, 245, 241, 0.95) 18%);
+      border-top: 1px solid transparent;
+    }
+    .suggest {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .suggest::-webkit-scrollbar { display: none; }
+    .suggest button {
+      flex: 0 0 auto;
+      border: 1px solid #d6d4cc;
+      background: var(--card);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .suggest button:hover { background: var(--primary-soft); border-color: #c5d6ce; }
+    .suggest button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 6px 6px 6px 10px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+    }
+    .scope {
+      flex-shrink: 0;
+      border: 0;
+      background: var(--chip-bg);
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .input-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: transparent;
+      line-height: 1.4;
+    }
+    .input-box input::placeholder { color: var(--faint); }
+    .send {
+      flex-shrink: 0;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-btn);
+      padding: 0 14px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .send:hover { filter: brightness(0.95); }
+    .send:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* drawer */
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(31, 42, 36, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+    }
+    .backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer .d-brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .drawer .d-brand strong {
+      display: block;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .drawer .d-brand span {
+      font-size: 11px;
+      color: var(--faint);
+    }
+    .new-chat {
+      width: 100%;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-btn);
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .nav {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .nav button {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-btn);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .nav button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .recent-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--faint);
+      margin: 0 0 6px 4px;
+    }
+    .recent {
+      display: grid;
+      gap: 2px;
+      overflow: auto;
+      flex: 1;
+    }
+    .recent button {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-btn);
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 36px;
+    }
+    .recent button.active,
+    .recent button:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .user-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d9ddd9;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .user-foot span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* source sheet */
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 62%;
+      background: var(--card);
+      border-radius: 16px 16px 0 0;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 30px rgba(31, 42, 36, 0.1);
+      transform: translateY(110%);
+      transition: transform 0.22s ease;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px 14px;
+    }
+    .sheet.open { transform: translateY(0); }
+    .sheet h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sheet .desc {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .doc-list {
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      flex: 1;
+    }
+    .doc-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 10px 10px 12px;
+      position: relative;
+      background: #fff;
+    }
+    .doc-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: 0 3px 3px 0;
+      background: transparent;
+    }
+    .doc-card.active {
+      border-color: var(--primary);
+    }
+    .doc-card.active::before {
+      background: var(--primary);
+    }
+    .doc-card strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .doc-card .meta {
+      font-size: 11px;
+      color: var(--faint);
+      margin-bottom: 6px;
+    }
+    .doc-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .sheet-note {
+      margin-top: 10px;
+      background: var(--table-bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--faint);
+      line-height: 1.45;
+    }
+    .doc-card .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .doc-card .doc-actions button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--primary);
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 30px;
+    }
+    .doc-card .doc-actions button:hover {
+      background: var(--primary-soft);
+      border-color: #c5d6ce;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%) translateY(12px);
+      background: #2a3530;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .view { display: none; }
+    .view.active { display: contents; }
+
+    @media (max-width: 460px) {
+      .popup {
+        width: 100%;
+        max-width: 420px;
+        height: min(720px, calc(100vh - 120px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-head">
+    <h1>작은 창 UI 목업 (420×720)</h1>
+    <p>채팅 1열 중심 · 메뉴는 드로어 · 근거는 바텀시트. API 미연동 디자인 미리보기입니다.</p>
+  </div>
+
+  <div class="toolbar">
+    <span class="label">상태</span>
+    <div class="seg" role="tablist" aria-label="화면 상태">
+      <button type="button" class="active" data-view="answer" role="tab" aria-selected="true">정상 답변</button>
+      <button type="button" data-view="loading" role="tab" aria-selected="false">생성 중</button>
+      <button type="button" data-view="empty" role="tab" aria-selected="false">근거 없음</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="popup" id="popup">
+      <header class="topbar">
+        <button type="button" class="icon-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
+        <div class="brand">
+          <div class="logo" aria-hidden="true">문</div>
+          <div class="brand-text">
+            <strong>회사문서 AI</strong>
+            <span id="subtitle">건설부문 AI 업무혁신 경진대회</span>
+          </div>
+        </div>
+        <span class="status-pill" id="statusPill">접수 중</span>
+        <button type="button" class="icon-btn" aria-label="설정">⚙</button>
+      </header>
+
+      <div class="thread" id="thread">
+        <!-- views injected -->
+      </div>
+
+      <div class="composer">
+        <div class="suggest" aria-label="추천 질문">
+          <button type="button">접수 마감일은?</button>
+          <button type="button">시상 내역 알려줘</button>
+          <button type="button">제출 방법은?</button>
+        </div>
+        <div class="input-box">
+          <button type="button" class="scope">전체 문서 ▾</button>
+          <input type="text" placeholder="질문을 입력하세요…" readonly />
+          <button type="button" class="send">보내기</button>
+        </div>
+      </div>
+
+      <div class="backdrop" id="backdrop"></div>
+
+      <aside class="drawer" id="drawer" aria-hidden="true">
+        <div class="d-brand">
+          <div class="logo">문</div>
+          <div>
+            <strong>회사문서 AI</strong>
+            <span>사내 문서 검색 · 질의</span>
+          </div>
+        </div>
+        <button type="button" class="new-chat">+ 새 대화</button>
+        <nav class="nav">
+          <button type="button" class="active">질의응답</button>
+          <button type="button">문서 보관함</button>
+          <button type="button">공지 · 양식</button>
+          <button type="button">즐겨찾기</button>
+        </nav>
+        <p class="recent-label">최근 대화</p>
+        <div class="recent">
+          <button type="button" class="active">건설부문 AI 경진대회</button>
+          <button type="button">SM상선 1주 금액 문의</button>
+          <button type="button">출장비 규정 확인</button>
+        </div>
+        <div class="user-foot">
+          <div class="avatar">홍</div>
+          <span>홍길동 · 기획팀</span>
+        </div>
+      </aside>
+
+      <section class="sheet" id="sheet" aria-hidden="true">
+        <h3>근거 문서</h3>
+        <p class="desc">이 답변에 사용된 문서입니다. 카드를 눌러 내용을 확인하세요.</p>
+        <div class="doc-list">
+          <article class="doc-card active" data-doc="1">
+            <strong>20261109 경진대회 개최 안내.pdf</strong>
+            <div class="meta">2026.11.09 · 인사팀 · p.1</div>
+            <p>건설부문 AI 업무혁신 경진대회 접수 기간, 대상, 제출 방법 및 시상 내역을 안내합니다.</p>
+            <div class="doc-actions">
+              <button type="button" data-toast="drive">Drive에서 열기</button>
+              <button type="button" data-toast="download">파일 받기</button>
+            </div>
+          </article>
+          <article class="doc-card" data-doc="2">
+            <strong>20261110 경진대회 FAQ.pdf</strong>
+            <div class="meta">2026.11.10 · 기획팀 · p.2</div>
+            <p>개인 참가 기준, 이메일 제출 양식, 시상금 지급 일정에 대한 질의응답입니다.</p>
+            <div class="doc-actions">
+              <button type="button" data-toast="drive">Drive에서 열기</button>
+              <button type="button" data-toast="download">파일 받기</button>
+            </div>
+          </article>
+        </div>
+        <div class="sheet-note">답변 생성 시점의 문서 기준입니다. 이후 개정본이 있을 수 있습니다.</div>
+      </section>
+
+      <div class="toast" id="toast">복사되었습니다</div>
+    </div>
+  </div>
+
+  <script>
+    const thread = document.getElementById("thread");
+    const statusPill = document.getElementById("statusPill");
+    const subtitle = document.getElementById("subtitle");
+    const toast = document.getElementById("toast");
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const sheet = document.getElementById("sheet");
+    const menuBtn = document.getElementById("menuBtn");
+
+    const views = {
+      answer: {
+        pill: "접수 중",
+        title: "건설부문 AI 업무혁신 경진대회",
+        html: `
+          <div class="msg-user">AI 경진대회 관련 글 있어?</div>
+          <div class="msg-bot">
+            <p class="lead">최신 공지(2026.11.09) 기준으로 건설부문 AI 업무혁신 경진대회가 접수 진행 중입니다.</p>
+            <div class="kv">
+              <div class="kv-row"><div class="k">접수 기간</div><div class="v">2026.11.16 ~ 12.11</div></div>
+              <div class="kv-row"><div class="k">대상</div><div class="v">전 임직원 (개인)</div></div>
+              <div class="kv-row"><div class="k">제출</div><div class="v">기획팀 이메일</div></div>
+              <div class="kv-row"><div class="k">시상</div><div class="v">대상 100만 · 최우수 50만 · 우수 30만 · 참여 5만 커피</div></div>
+            </div>
+            <div class="sources">
+              <p class="sources-label">출처 2건</p>
+              <div class="chips">
+                <button type="button" class="chip active" data-open-sheet data-doc="1">📄 20261109 경진대회 개최… · p.1</button>
+                <button type="button" class="chip" data-open-sheet data-doc="2">📄 20261110 경진대회 FAQ · p.2</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="ghost-btn" data-copy>복사</button>
+              <button type="button" class="ghost-btn" data-open-sheet>출처 원문 보기</button>
+              <button type="button" class="ghost-btn" data-toast="drive">Drive에서 열기</button>
+              <button type="button" class="ghost-btn" data-toast="download">파일 받기</button>
+            </div>
+          </div>
+        `,
+      },
+      loading: {
+        pill: "작성 중",
+        title: "새 대화",
+        html: `
+          <div class="msg-user">출장비 한도가 어떻게 되지?</div>
+          <div class="msg-bot">
+            <div class="typing" aria-label="답변 생성 중">
+              <i></i><i></i><i></i>
+            </div>
+          </div>
+        `,
+      },
+      empty: {
+        pill: "검색 완료",
+        title: "문서 검색",
+        html: `
+          <div class="msg-user">없는 규정 좀 찾아줘</div>
+          <div class="warn">관련 문서를 찾지 못했습니다. 문서 범위를 넓혀 보세요.</div>
+        `,
+      },
+    };
+
+    function setView(name) {
+      const conf = views[name];
+      thread.innerHTML = conf.html;
+      statusPill.textContent = conf.pill;
+      subtitle.textContent = conf.title;
+      closeSheet();
+      document.querySelectorAll(".seg button").forEach((btn) => {
+        const on = btn.dataset.view === name;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      bindThreadActions();
+    }
+
+    function bindThreadActions() {
+      thread.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.onclick = () => showToast("복사되었습니다");
+      });
+      thread.querySelectorAll("[data-open-sheet]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-doc");
+          openSheet(id);
+          thread.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+          if (btn.classList.contains("chip")) btn.classList.add("active");
+        };
+      });
+      bindSourceToasts(thread);
+    }
+
+    function bindSourceToasts(root) {
+      root.querySelectorAll("[data-toast]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const kind = btn.getAttribute("data-toast");
+          if (kind === "drive") showToast("Drive에서 열기 (목업)");
+          else if (kind === "download") showToast("파일 받기 (목업)");
+          else showToast("복사되었습니다");
+        };
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message || "복사되었습니다";
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    function openMenu() {
+      drawer.classList.add("open");
+      backdrop.classList.add("show");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+    function closeMenu() {
+      drawer.classList.remove("open");
+      if (!sheet.classList.contains("open")) backdrop.classList.remove("show");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+    function openSheet(docId) {
+      sheet.classList.add("open");
+      backdrop.classList.add("show");
+      sheet.setAttribute("aria-hidden", "false");
+      sheet.querySelectorAll(".doc-card").forEach((card) => {
+        card.classList.toggle("active", !docId || card.getAttribute("data-doc") === docId);
+      });
+    }
+    function closeSheet() {
+      sheet.classList.remove("open");
+      sheet.setAttribute("aria-hidden", "true");
+      if (!drawer.classList.contains("open")) backdrop.classList.remove("show");
+    }
+
+    menuBtn.onclick = () => {
+      if (drawer.classList.contains("open")) closeMenu();
+      else {
+        closeSheet();
+        openMenu();
+      }
+    };
+    backdrop.onclick = () => {
+      closeMenu();
+      closeSheet();
+    };
+
+    bindSourceToasts(sheet);
+
+    document.querySelectorAll(".seg button").forEach((btn) => {
+      btn.onclick = () => setView(btn.dataset.view);
+    });
+
+    setView("answer");
+  </script>
+</body>
+</html>

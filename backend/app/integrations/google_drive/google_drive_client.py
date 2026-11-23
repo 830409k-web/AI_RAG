@@ -21,3 +21,24 @@ def download_file_content(service, file_id: str, destination_path: str) -> None:
         done = False
         while not done:
             _, done = downloader.next_chunk()
+
+
+def export_file_content(
+    service,
+    file_id: str,
+    destination_path: str,
+    *,
+    export_mime: str,
+) -> None:
+    """Google Docs/Sheets/Slides 등을 다른 형식으로보내기."""
+    from pathlib import Path
+
+    path = Path(destination_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    request = service.files().export_media(fileId=file_id, mimeType=export_mime)
+    with path.open("wb") as fh:
+        downloader = MediaIoBaseDownload(fh, request)
+        done = False
+        while not done:
+            _, done = downloader.next_chunk()

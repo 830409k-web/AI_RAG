@@ -127,6 +127,21 @@ python scripts/google_drive_auth.py
 | http://localhost:8000/drive/sync | `documents` 테이블 동기화 (POST) |
 | http://localhost:8000/drive/files/{file_id}/download?file_name=... | PDF 임시 다운로드 (POST) |
 
+## Phase 2-3: PDF 추출 / chunk / embedding
+
+수동 처리 API:
+
+```powershell
+# 1) Drive 목록 → documents 등록
+Invoke-RestMethod -Method Post http://localhost:8000/drive/sync
+
+# 2) 신규/변경 문서만 추출·청크·임베딩
+Invoke-RestMethod -Method Post http://localhost:8000/drive/process
+```
+
+필요 환경변수: `GEMINI_API_KEY`  
+확인: http://localhost:8000/health/gemini
+
 ## Phase 2 이후 (예정)
 
-PDF 텍스트 추출, chunk, Gemini embedding, RAG 검색, Google Chat
+RAG 검색, Gemini 답변, Google Chat, 자동 스케줄

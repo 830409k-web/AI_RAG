@@ -82,12 +82,16 @@ def get_auth_status() -> dict:
     if not credentials_file_exists():
         return {
             "authenticated": False,
+            "credentials_present": False,
+            "token_present": token_file_exists(),
             "reason": "missing_credentials_file",
             "detail": str(settings.google_drive_credentials_path),
         }
     if not token_file_exists():
         return {
             "authenticated": False,
+            "credentials_present": True,
+            "token_present": False,
             "reason": "missing_token_file",
             "detail": str(settings.google_drive_token_path),
         }
@@ -96,6 +100,8 @@ def get_auth_status() -> dict:
         creds = get_valid_credentials(interactive=False)
         return {
             "authenticated": True,
+            "credentials_present": True,
+            "token_present": True,
             "reason": None,
             "detail": None,
             "token_path": str(settings.google_drive_token_path),
@@ -104,6 +110,17 @@ def get_auth_status() -> dict:
     except GoogleDriveAuthError as exc:
         return {
             "authenticated": False,
+            "credentials_present": True,
+            "token_present": True,
             "reason": "invalid_or_expired_token",
             "detail": str(exc),
         }
+
+
+def clear_token_file() -> bool:
+    """저장된 OAuth 토큰을 삭제합니다. 다음 동기화 전 호스트에서 재인증이 필요합니다."""
+    token_path = settings.google_drive_token_path
+    if not token_path.exists():
+        return False
+    token_path.unlink()
+    return True

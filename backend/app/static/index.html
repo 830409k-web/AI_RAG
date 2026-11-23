@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>회사문서 AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --line: #e3e1d9;
+      --line-strong: #cfcdc4;
+      --chip-bg: #f3f2ee;
+      --table-bg: #f9f8f4;
+      --primary: #1b5e4a;
+      --primary-soft: #e8f0ec;
+      --user-bg: #dfe9e3;
+      --ink: #1f2a24;
+      --muted: #5b6660;
+      --faint: #7a837e;
+      --warn-bg: #fff6e0;
+      --warn-ink: #6b5420;
+      --radius-card: 14px;
+      --radius-btn: 8px;
+      --radius-pill: 999px;
+      --font: "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at top left, #e5efe9 0%, transparent 50%),
+        #ebe8e1;
+      display: grid;
+      place-items: center;
+      padding: 20px 12px;
+    }
+
+    .popup {
+      width: min(420px, 100%);
+      height: min(720px, calc(100dvh - 24px));
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 18px 48px rgba(31, 42, 36, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar {
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-btn);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-family: inherit;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+    .icon-btn:hover { background: var(--primary-soft); }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+    .brand {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-pill {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-pill);
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+
+    .thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      max-width: 86%;
+      background: var(--user-bg);
+      border-radius: 14px 14px 4px 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      animation: rise 0.22s ease both;
+    }
+
+    .msg-bot {
+      align-self: stretch;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px 14px 14px 4px;
+      padding: 12px 12px 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      animation: rise 0.22s ease both;
+    }
+    .msg-bot .lead {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .sources {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-strong);
+    }
+    .sources-label {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .source-list {
+      display: grid;
+      gap: 8px;
+    }
+    .source-item {
+      border: 1px solid var(--line);
+      background: var(--chip-bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .source-item.active {
+      border-color: var(--primary);
+      box-shadow: inset 3px 0 0 var(--primary);
+      background: #fff;
+    }
+    .source-item .source-title {
+      display: block;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .source-item .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .source-item .source-links a,
+    .source-item .source-links button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .source-item .source-links a:hover,
+    .source-item .source-links button:hover {
+      background: var(--primary-soft);
+      border-color: #c5d6ce;
+    }
+    .source-item .source-links a.is-disabled {
+      pointer-events: none;
+      opacity: 0.45;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .ghost-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: var(--radius-btn);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 36px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .ghost-btn:hover {
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-color: #c5d6ce;
+    }
+    .ghost-btn.is-disabled {
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 5px;
+      align-items: center;
+      padding: 4px 2px;
+      min-height: 24px;
+    }
+    .typing i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: 0.35;
+      animation: bounce 1s infinite ease-in-out;
+    }
+    .typing i:nth-child(2) { animation-delay: 0.15s; }
+    .typing i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    .warn {
+      background: var(--warn-bg);
+      border: 1px solid #efdfb0;
+      border-radius: var(--radius-card);
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--warn-ink);
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .scope-block {
+      align-self: stretch;
+      padding: 12px;
+      border-radius: var(--radius-card);
+      border: 1px dashed #c5d6ce;
+      background: rgba(232, 240, 236, 0.7);
+      animation: rise 0.22s ease both;
+    }
+    .scope-block .scope-title {
+      margin: 0 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .scope-block .scope-summary {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+    .scope-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .scope-tags span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background: #fff;
+      border: 1px solid #c5d6ce;
+      border-radius: var(--radius-pill);
+      padding: 4px 9px;
+    }
+
+    .composer {
+      flex-shrink: 0;
+      padding: 8px 12px 12px;
+      background: linear-gradient(180deg, transparent, rgba(246, 245, 241, 0.95) 18%);
+    }
+    .suggest {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .suggest::-webkit-scrollbar { display: none; }
+    .suggest button {
+      flex: 0 0 auto;
+      border: 1px solid #d6d4cc;
+      background: var(--card);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .suggest button:hover { background: var(--primary-soft); border-color: #c5d6ce; }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 6px 6px 6px 10px;
+      background: var(--card);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+    }
+    .scope {
+      flex-shrink: 0;
+      border: 0;
+      background: var(--chip-bg);
+      border-radius: var(--radius-pill);
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: inherit;
+      cursor: default;
+      min-height: 32px;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .input-box input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: transparent;
+      line-height: 1.4;
+    }
+    .input-box input::placeholder { color: var(--faint); }
+    .send {
+      flex-shrink: 0;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-btn);
+      padding: 0 14px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .send:hover:not(:disabled) { filter: brightness(0.95); }
+    .send:disabled { opacity: 0.55; cursor: wait; }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(31, 42, 36, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 20;
+    }
+    .backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 86%;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer .d-brand {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .drawer .d-brand strong {
+      display: block;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .drawer .d-brand span {
+      font-size: 11px;
+      color: var(--faint);
+    }
+    .new-chat {
+      width: 100%;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      border-radius: var(--radius-btn);
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .nav {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .nav a, .nav button {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-btn);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 40px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+    .nav a.active, .nav button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .recent-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--faint);
+      margin: 0 0 6px 4px;
+    }
+    .recent {
+      display: grid;
+      gap: 2px;
+      overflow: auto;
+      flex: 1;
+      align-content: start;
+    }
+    .recent button {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-btn);
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 36px;
+    }
+    .recent button:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .recent .empty {
+      font-size: 12px;
+      color: var(--faint);
+      padding: 8px 10px;
+    }
+    .user-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #d9ddd9;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .user-foot span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 62%;
+      background: var(--card);
+      border-radius: 16px 16px 0 0;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -10px 30px rgba(31, 42, 36, 0.1);
+      transform: translateY(110%);
+      transition: transform 0.22s ease;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 12px 14px;
+    }
+    .sheet.open { transform: translateY(0); }
+    .sheet h3 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sheet .desc {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .doc-list {
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      flex: 1;
+    }
+    .doc-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 10px 10px 12px;
+      position: relative;
+      background: #fff;
+    }
+    .doc-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: 0 3px 3px 0;
+      background: transparent;
+    }
+    .doc-card.active {
+      border-color: var(--primary);
+    }
+    .doc-card.active::before {
+      background: var(--primary);
+    }
+    .doc-card strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .doc-card .meta {
+      font-size: 11px;
+      color: var(--faint);
+      margin-bottom: 6px;
+    }
+    .doc-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .doc-card .doc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .doc-card .doc-actions a {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--primary);
+      text-decoration: none;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .doc-card .doc-actions a:hover {
+      background: var(--primary-soft);
+      border-color: #c5d6ce;
+    }
+    .doc-card .doc-actions a.is-disabled {
+      pointer-events: none;
+      opacity: 0.45;
+      color: var(--muted);
+    }
+    .sheet-note {
+      margin-top: 10px;
+      background: var(--table-bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--faint);
+      line-height: 1.45;
+    }
+    .sheet-close {
+      align-self: flex-end;
+      margin-bottom: 4px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 4px 2px;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 88px;
+      transform: translateX(-50%) translateY(12px);
+      background: #2a3530;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 460px) {
+      body { padding: 0; place-items: stretch; }
+      .popup {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="popup" id="popup">
+    <header class="topbar">
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="메뉴 열기">☰</button>
+      <div class="brand">
+        <div class="logo" aria-hidden="true" id="logoMark">문</div>
+        <div class="brand-text">
+          <strong id="brandName">회사문서 AI</strong>
+          <span id="subtitle">사내 문서 질의</span>
+        </div>
+      </div>
+      <span class="status-pill" id="statusPill">대기</span>
+      <a class="icon-btn" href="/settings" aria-label="설정">⚙</a>
+    </header>
+
+    <div class="thread" id="thread" aria-live="polite"></div>
+
+    <form class="composer" id="ask">
+      <div class="suggest" id="suggest" aria-label="추천 질문"></div>
+      <div class="input-box">
+        <button type="button" class="scope" id="scopeBtn" title="검색 범위">전체 문서</button>
+        <input id="q" type="text" placeholder="질문을 입력하세요…" autocomplete="off" required />
+        <button type="submit" class="send" id="sendBtn">보내기</button>
+      </div>
+    </form>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="d-brand">
+        <div class="logo">문</div>
+        <div>
+          <strong id="drawerBrand">회사문서 AI</strong>
+          <span>사내 문서 검색 · 질의</span>
+        </div>
+      </div>
+      <button type="button" class="new-chat" id="newChatBtn">+ 새 대화</button>
+      <nav class="nav">
+        <button type="button" class="active">질의응답</button>
+        <a href="/settings">설정</a>
+      </nav>
+      <p class="recent-label">최근 대화</p>
+      <div class="recent" id="recentList"></div>
+      <div class="user-foot">
+        <div class="avatar">AI</div>
+        <span>웹 채팅</span>
+      </div>
+    </aside>
+
+    <section class="sheet" id="sheet" aria-hidden="true">
+      <button type="button" class="sheet-close" id="sheetClose">닫기</button>
+      <h3>근거 문서</h3>
+      <p class="desc">이 답변에 사용된 문서입니다. Drive에서 열거나 파일을 받을 수 있습니다.</p>
+      <div class="doc-list" id="docList"></div>
+      <div class="sheet-note">답변 생성 시점의 문서 기준입니다. 이후 개정본이 있을 수 있습니다.</div>
+    </section>
+
+    <div class="toast" id="toast">복사되었습니다</div>
+  </div>
+
+  <script>
+    const thread = document.getElementById("thread");
+    const form = document.getElementById("ask");
+    const input = document.getElementById("q");
+    const sendBtn = document.getElementById("sendBtn");
+    const brandEl = document.getElementById("brandName");
+    const drawerBrand = document.getElementById("drawerBrand");
+    const logoMark = document.getElementById("logoMark");
+    const subtitle = document.getElementById("subtitle");
+    const statusPill = document.getElementById("statusPill");
+    const suggest = document.getElementById("suggest");
+    const scopeBtn = document.getElementById("scopeBtn");
+    const menuBtn = document.getElementById("menuBtn");
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const sheet = document.getElementById("sheet");
+    const docList = document.getElementById("docList");
+    const sheetClose = document.getElementById("sheetClose");
+    const toast = document.getElementById("toast");
+    const recentList = document.getElementById("recentList");
+    const newChatBtn = document.getElementById("newChatBtn");
+
+    const RECENT_KEY = "company_ai_rag_recent";
+    let displayName = "회사문서 AI";
+    let lastSources = [];
+    let lastAnswerText = "";
+
+    function getSessionId() {
+      const key = "company_ai_rag_session_id";
+      let id = localStorage.getItem(key);
+      if (!id) {
+        id = (crypto.randomUUID && crypto.randomUUID()) ||
+          ("s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+
+    function resetSession() {
+      const key = "company_ai_rag_session_id";
+      const id = (crypto.randomUUID && crypto.randomUUID()) ||
+        ("s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+      localStorage.setItem(key, id);
+      return id;
+    }
+
+    function setBrand(name) {
+      displayName = (name || "").trim() || "회사문서 AI";
+      brandEl.textContent = displayName;
+      drawerBrand.textContent = displayName;
+      document.title = displayName;
+      logoMark.textContent = displayName.slice(0, 1) || "문";
+    }
+
+    function setStatus(text) {
+      statusPill.textContent = text;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(message) {
+      toast.textContent = message || "복사되었습니다";
+      toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    function openMenu() {
+      drawer.classList.add("open");
+      backdrop.classList.add("show");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+    function closeMenu() {
+      drawer.classList.remove("open");
+      if (!sheet.classList.contains("open")) backdrop.classList.remove("show");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+    function openSheet(docId) {
+      renderSheet(lastSources, docId);
+      sheet.classList.add("open");
+      backdrop.classList.add("show");
+      sheet.setAttribute("aria-hidden", "false");
+      closeMenu();
+    }
+    function closeSheet() {
+      sheet.classList.remove("open");
+      sheet.setAttribute("aria-hidden", "true");
+      if (!drawer.classList.contains("open")) backdrop.classList.remove("show");
+    }
+
+    function scrollThread() {
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    function addUser(text) {
+      const el = document.createElement("div");
+      el.className = "msg-user";
+      el.textContent = text;
+      thread.appendChild(el);
+      scrollThread();
+    }
+
+    function addBot(text, sources, opts) {
+      const options = opts || {};
+      const el = document.createElement("div");
+      el.className = "msg-bot";
+      if (options.warn) {
+        const warn = document.createElement("div");
+        warn.className = "warn";
+        warn.textContent = text;
+        el.appendChild(warn);
+      } else {
+        const lead = document.createElement("p");
+        lead.className = "lead";
+        lead.textContent = text;
+        el.appendChild(lead);
+      }
+
+      const list = Array.isArray(sources) ? sources.slice(0, 5) : [];
+      if (list.length) {
+        lastSources = list;
+        lastAnswerText = text;
+        const sourcesWrap = document.createElement("div");
+        sourcesWrap.className = "sources";
+        sourcesWrap.innerHTML =
+          `<p class="sources-label">출처 ${list.length}건</p>` +
+          `<div class="source-list">${list.map((s, i) => {
+            const page = s.page_number ? ` · p.${s.page_number}` : "";
+            const title = escapeHtml((s.title || "문서") + page);
+            const openUrl = s.open_url || s.source_url || "";
+            const downloadUrl = s.download_url || (s.document_id ? `/documents/${s.document_id}/download` : "");
+            const openLink = openUrl
+              ? `<a href="${escapeHtml(openUrl)}" target="_blank" rel="noopener noreferrer">Drive에서 열기</a>`
+              : `<a class="is-disabled" aria-disabled="true">Drive에서 열기</a>`;
+            const downloadLink = downloadUrl
+              ? `<a href="${escapeHtml(downloadUrl)}" download>파일 받기</a>`
+              : `<a class="is-disabled" aria-disabled="true">파일 받기</a>`;
+            return (
+              `<div class="source-item${i === 0 ? " active" : ""}" data-doc="${i}">` +
+              `<button type="button" class="source-title" data-open-sheet>${title}</button>` +
+              `<div class="source-links">${openLink}${downloadLink}` +
+              `<button type="button" data-open-sheet>원문 보기</button></div>` +
+              `</div>`
+            );
+          }).join("")}</div>`;
+        el.appendChild(sourcesWrap);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        actions.innerHTML =
+          `<button type="button" class="ghost-btn" data-copy>복사</button>` +
+          `<button type="button" class="ghost-btn" data-open-sheet>출처 원문 보기</button>`;
+        el.appendChild(actions);
+
+        sourcesWrap.querySelectorAll("[data-open-sheet]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.preventDefault();
+            const item = btn.closest(".source-item");
+            const docId = item ? item.getAttribute("data-doc") : "0";
+            sourcesWrap.querySelectorAll(".source-item").forEach((c) => c.classList.remove("active"));
+            if (item) item.classList.add("active");
+            openSheet(docId);
+          };
+        });
+        actions.querySelector("[data-copy]").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast("복사되었습니다");
+          } catch (_) {
+            showToast("복사에 실패했습니다");
+          }
+        };
+        actions.querySelector("[data-open-sheet]").onclick = () => openSheet("0");
+      }
+
+      thread.appendChild(el);
+      scrollThread();
+      return el;
+    }
+
+    function addTyping() {
+      const el = document.createElement("div");
+      el.className = "msg-bot";
+      el.innerHTML = `<div class="typing" aria-label="답변 생성 중"><i></i><i></i><i></i></div>`;
+      thread.appendChild(el);
+      scrollThread();
+      return el;
+    }
+
+    function addScope(scope) {
+      if (!scope) return;
+      const el = document.createElement("div");
+      el.className = "scope-block";
+      const title = document.createElement("p");
+      title.className = "scope-title";
+      title.textContent = "검색 가능 범위";
+      const summary = document.createElement("p");
+      summary.className = "scope-summary";
+      summary.textContent = scope.summary || "";
+      el.appendChild(title);
+      el.appendChild(summary);
+      const labels = scope.labels || [];
+      if (labels.length) {
+        const tags = document.createElement("div");
+        tags.className = "scope-tags";
+        labels.slice(0, 8).forEach((label) => {
+          const chip = document.createElement("span");
+          chip.textContent = label;
+          tags.appendChild(chip);
+        });
+        el.appendChild(tags);
+        scopeBtn.textContent = labels[0] || "전체 문서";
+        scopeBtn.title = (scope.summary || labels.join(", ")).slice(0, 120);
+      }
+      thread.appendChild(el);
+      scrollThread();
+    }
+
+    function renderSuggestions(labels) {
+      const defaults = ["경조휴가 기준은?", "출장비 한도 알려줘", "정관 목적 확인"];
+      const items = (labels && labels.length)
+        ? labels.slice(0, 3).map((l) => `${l} 관련 규정`)
+        : defaults;
+      suggest.innerHTML = items.map((q) =>
+        `<button type="button">${escapeHtml(q)}</button>`
+      ).join("");
+      suggest.querySelectorAll("button").forEach((btn) => {
+        btn.onclick = () => {
+          input.value = btn.textContent;
+          input.focus();
+        };
+      });
+    }
+
+    function renderSheet(sources, activeId) {
+      const list = sources || [];
+      if (!list.length) {
+        docList.innerHTML = `<div class="empty" style="padding:8px;color:var(--faint);font-size:13px;">표시할 근거가 없습니다.</div>`;
+        return;
+      }
+      docList.innerHTML = list.map((s, i) => {
+        const page = s.page_number ? `p.${s.page_number}` : "페이지 정보 없음";
+        const path = s.drive_relative_path || "";
+        const openUrl = s.open_url || s.source_url || "";
+        const downloadUrl = s.download_url || (s.document_id ? `/documents/${s.document_id}/download` : "");
+        const openLink = openUrl
+          ? `<a href="${escapeHtml(openUrl)}" target="_blank" rel="noopener noreferrer">Drive에서 열기</a>`
+          : `<a class="is-disabled" aria-disabled="true">Drive에서 열기</a>`;
+        const downloadLink = downloadUrl
+          ? `<a href="${escapeHtml(downloadUrl)}" download>파일 받기</a>`
+          : `<a class="is-disabled" aria-disabled="true">파일 받기</a>`;
+        const active = String(i) === String(activeId || "0") ? " active" : "";
+        return (
+          `<article class="doc-card${active}" data-doc="${i}">` +
+          `<strong>${escapeHtml(s.title || "문서")}</strong>` +
+          `<div class="meta">${escapeHtml(page)}${path ? " · " + escapeHtml(path) : ""}</div>` +
+          `<p>${escapeHtml(path || "Drive 원문 문서")}</p>` +
+          `<div class="doc-actions">${openLink}${downloadLink}</div>` +
+          `</article>`
+        );
+      }).join("");
+      docList.querySelectorAll(".doc-card").forEach((card) => {
+        card.onclick = (e) => {
+          if (e.target.closest("a")) return;
+          docList.querySelectorAll(".doc-card").forEach((c) => c.classList.remove("active"));
+          card.classList.add("active");
+        };
+      });
+    }
+
+    function loadRecent() {
+      try {
+        return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveRecent(query) {
+      const q = (query || "").trim();
+      if (!q) return;
+      const list = loadRecent().filter((x) => x !== q);
+      list.unshift(q);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 8)));
+      renderRecent();
+    }
+
+    function renderRecent() {
+      const list = loadRecent();
+      if (!list.length) {
+        recentList.innerHTML = `<div class="empty">아직 최근 대화가 없습니다.</div>`;
+        return;
+      }
+      recentList.innerHTML = list.map((q) =>
+        `<button type="button" title="${escapeHtml(q)}">${escapeHtml(q)}</button>`
+      ).join("");
+      recentList.querySelectorAll("button").forEach((btn) => {
+        btn.onclick = () => {
+          closeMenu();
+          input.value = btn.textContent;
+          form.requestSubmit();
+        };
+      });
+    }
+
+    async function loadBrand() {
+      let scope = null;
+      try {
+        const res = await fetch("/api/settings/brand");
+        const data = await res.json();
+        if (res.ok && data.app_display_name) setBrand(data.app_display_name);
+        if (res.ok && data.search_scope) scope = data.search_scope;
+      } catch (_) {}
+      addBot("안녕하세요. " + displayName + "입니다.\n궁금한 내용을 질문해 주세요.");
+      addScope(scope);
+      renderSuggestions(scope && scope.labels);
+      setStatus("대기");
+      subtitle.textContent = "사내 문서 질의";
+    }
+
+    function startNewChat() {
+      resetSession();
+      lastSources = [];
+      lastAnswerText = "";
+      thread.innerHTML = "";
+      closeMenu();
+      closeSheet();
+      loadBrand();
+      input.focus();
+      showToast("새 대화를 시작했습니다");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const query = input.value.trim();
+      if (!query) return;
+      addUser(query);
+      saveRecent(query);
+      input.value = "";
+      sendBtn.disabled = true;
+      setStatus("작성 중");
+      subtitle.textContent = query.slice(0, 28) + (query.length > 28 ? "…" : "");
+      const wait = addTyping();
+      try {
+        const res = await fetch("/qa", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query,
+            session_id: getSessionId(),
+            channel: "web",
+          }),
+        });
+        const data = await res.json();
+        wait.remove();
+        if (!res.ok) {
+          addBot(typeof data.detail === "string" ? data.detail : "오류가 발생했습니다.", null, { warn: true });
+          setStatus("오류");
+          return;
+        }
+        const answer = data.answer || data.chat_text || "(응답 없음)";
+        const showSources = data.mode !== "chat" && (data.sources || []).length;
+        if (showSources) {
+          addBot(answer, data.sources || []);
+          setStatus("검색 완료");
+        } else if (data.mode === "chat") {
+          addBot(answer);
+          setStatus("대화");
+        } else {
+          addBot(answer || "관련 문서를 찾지 못했습니다. 문서 범위를 넓혀 보세요.", null, { warn: !data.answer });
+          setStatus("검색 완료");
+        }
+      } catch (err) {
+        wait.remove();
+        addBot("서버에 연결하지 못했습니다.\n" + err, null, { warn: true });
+        setStatus("오류");
+      } finally {
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    });
+
+    menuBtn.onclick = () => {
+      if (drawer.classList.contains("open")) closeMenu();
+      else {
+        closeSheet();
+        openMenu();
+      }
+    };
+    backdrop.onclick = () => {
+      closeMenu();
+      closeSheet();
+    };
+    sheetClose.onclick = closeSheet;
+    newChatBtn.onclick = startNewChat;
+
+    renderRecent();
+    loadBrand();
+    input.focus();
+  </script>
+</body>
+</html>

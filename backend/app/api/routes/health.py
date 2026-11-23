@@ -9,6 +9,8 @@ from app.db.health import (
 )
 from app.db.schema_health import check_rag_schema
 from app.db.session import get_db
+from app.integrations.gemini.embeddings import GeminiEmbeddingClient, GeminiEmbeddingError
+from app.integrations.gemini.keys import gemini_keys_configured_count
 from app.integrations.google_drive.google_drive_service import GoogleDriveService
 
 router = APIRouter(tags=["health"])
@@ -74,3 +76,37 @@ def health_rag_schema(db: Session = Depends(get_db)):
 @router.get("/health/drive")
 def health_drive():
     return GoogleDriveService(interactive=False).health_check()
+
+
+@router.get("/health/gemini")
+def health_gemini(probe: bool = False):
+    key_count = gemini_keys_configured_count()
+    if key_count == 0:
+        return {
+            "status": "degraded",
+            "configured": False,
+            "api_key_count": 0,
+            "model": settings.embedding_model,
+            "dimension": settings.embedding_dimension,
+            "detail": "구글 AI API 키가 없습니다.",
+        }
+    if not probe:
+        return {
+            "status": "ok",
+            "configured": True,
+            "api_key_count": key_count,
+            "model": settings.embedding_model,
+            "dimension": settings.embedding_dimension,
+            "probed": False,
+        }
+    try:
+        return {**GeminiEmbeddingClient().health_check(), "probed": True}
+    except GeminiEmbeddingError as exc:
+        return {
+            "status": "error",
+            "configured": True,
+            "model": settings.embedding_model,
+            "dimension": settings.embedding_dimension,
+            "probed": True,
+            "detail": str(exc),
+        }

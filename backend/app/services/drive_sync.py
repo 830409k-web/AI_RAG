@@ -31,7 +31,7 @@ class DriveSyncResult:
 
 def sync_drive_documents(db: Session, *, interactive: bool = False) -> DriveSyncResult:
     drive = GoogleDriveService(interactive=interactive)
-    pdfs, _ = drive.scan_from_root()
+    supported, _ = drive.scan_from_root()
 
     inserted = 0
     updated = 0
@@ -41,7 +41,7 @@ def sync_drive_documents(db: Session, *, interactive: bool = False) -> DriveSync
 
     source_type = DocumentSourceType.GOOGLE_DRIVE.value
 
-    for item in pdfs:
+    for item in supported:
         try:
             modified_at = parse_drive_modified_time(item.modified_time)
             existing = (
@@ -82,6 +82,8 @@ def sync_drive_documents(db: Session, *, interactive: bool = False) -> DriveSync
                 changed = True
             if existing.modified_at != modified_at:
                 existing.modified_at = modified_at
+                # 파일 내용이 바뀌었을 수 있으므로 다음 process에서 다시 추출/임베딩
+                existing.content_hash = None
                 changed = True
             if existing.drive_category != (item.category or None):
                 existing.drive_category = item.category or None
@@ -100,7 +102,7 @@ def sync_drive_documents(db: Session, *, interactive: bool = False) -> DriveSync
 
     db.commit()
     return DriveSyncResult(
-        discovered=len(pdfs),
+        discovered=len(supported),
         inserted=inserted,
         updated=updated,
         unchanged=unchanged,
